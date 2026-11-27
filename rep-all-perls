@@ -1,0 +1,67 @@
+#!/usr/bin/env perl
+
+#:TAGS:
+
+use v5.44;
+use autodie ':all';
+use utf8;
+use open ':std', ':encoding(UTF-8)';
+
+use Data::Dump; # FIXME
+
+use File::Basename;
+
+my $CPANM_WORK_DIR = "$ENV{HOME}/.cpanm/work";
+my $MODULES_FILE   = 'modules-40.0';
+
+unless (@ARGV == 1 || @ARGV == 2) {
+    my $app = basename $0;
+    say << "EOM";
+Usage: $0  perl-spec  modules-file
+where
+  perl-spec    is text which must match the start of the perl installation name
+  modules-file is a list of modules to install, one per line. defaults to
+               modules-44.0
+Example
+  $0  perl-5.40.4  modules-44.0
+
+  will install all the modules listed in modules-44.0 into
+  perl-5.40.4{,-ld,-qm,-ld-qm} etc
+EOM
+}
+
+main(@ARGV);
+exit;
+
+sub main($perl_pattern, $modules_file=$MODULES_FILE) {
+    $perl_pattern = basename $perl_pattern;
+    my @matched_perls =
+        sort
+        grep { starts_with($perl_pattern, $_) }
+        map {
+            s/^[* ] //; # "* " or "  " at start
+            s/\s+$//;   # trailing whitespace
+            $_;
+        } qx(perlbrew list);
+
+    for my $perl (@matched_perls) {
+        safe_system(
+            qw(perlbrew exec --with), $perl, "cpanm < $modules_file || echo -n" ); # always succeeds
+
+        safe_system(
+            qw(perlbrew exec --with), $perl, qw(cpanm-reporter --all --max_age=120) );
+
+        safe_system( qw(rm -rf), "$_" )
+            for glob "$CPANM_WORK_DIR/*";
+    }
+}
+
+sub starts_with($pattern, $string) {
+    return !!0 if length $pattern > length $string;
+    return !!  ($pattern eq substr $string, 0, length $pattern)
+}
+
+sub safe_system(@cmd) {
+    say "Running '@cmd'";
+    0 == system @cmd
+}
