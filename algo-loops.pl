@@ -56,6 +56,7 @@ my ($option, $help) = describe_options(
     [ 'man|m'      => 'also install man pages (default: don\'t)' ],
     [ 'prefix|p=s' => 'add the given prefix to each installation' ],
     [ 'simulate|s' => 'do not install anything' ],
+    [ 'pass|P=s'   => 'passed to perlbrew (with leading "-" if needed)' ],
 
     [],
 
@@ -105,7 +106,15 @@ sub main(@cli_args) {
     my $all_start_time = time;
     my $perl_vname     = vname_from($spec_or_tarball);
 
+    my $extra_opts = '';
+    if ($option->pass) {
+        $extra_opts = $option->pass;
+        $extra_opts = "-$extra_opts"
+            unless $extra_opts =~ /^-/;
+    }
+
     say "Using ", $option->jobs, " make jobs";
+    say "and $extra_opts", if $extra_opts;
 
     my @failures;
     for my $perm (@perms) {
@@ -119,6 +128,7 @@ sub main(@cli_args) {
           qw(perlbrew install), $spec_or_tarball,
           ($option->jobs ? '-j ' . $option->jobs : ()),
           ($option->man ? () : '--noman'),
+          $extra_opts,
           (map { $configure_options{$_} } @terms),
           "--as", $as;
 
