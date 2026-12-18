@@ -165,6 +165,7 @@ Module::Runtime
 Module::Starter
 Mojolicious
 Moo
+Moose
 Mozilla::CA
 MRO::Compat
 namespace::autoclean
