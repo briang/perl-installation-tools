@@ -88,9 +88,9 @@ sub main(@cli_args) {
     my ( $conf_set, $spec_or_tarball ) = @cli_args;
 
     my %configure_options = (
-        clang => '-DCC=clang',
+        clang => '-Dcc=clang',
         dbg   => '-DEBUGGING=both',
-        gcc   => '-DCC=gcc',
+        gcc   => '-Dcc=gcc',
         ld    => '--ld',
         qm    => '-Dusequadmath',
         th    => '--thread',
