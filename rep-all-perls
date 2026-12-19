@@ -12,7 +12,7 @@ use Data::Dump; # FIXME
 use File::Basename;
 
 my $CPANM_WORK_DIR = "$ENV{HOME}/.cpanm/work";
-my $MODULES_FILE   = 'modules-40.0';
+my $MODULES_FILE   = 'modules';
 
 unless (@ARGV == 1 || @ARGV == 2) {
     my $app = basename $0;
@@ -21,7 +21,7 @@ Usage: $0  perl-spec  modules-file
 where
   perl-spec    is text which must match the start of the perl installation name
   modules-file is a list of modules to install, one per line. defaults to
-               modules-44.0
+               $MODULES_FILE (probably a symlink)
 Example
   $0  perl-5.40.4  modules-44.0
 
