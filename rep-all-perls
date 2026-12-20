@@ -20,13 +20,23 @@ unless (@ARGV == 1 || @ARGV == 2) {
 Usage: $0  perl-spec  modules-file
 where
   perl-spec    is text which must match the start of the perl installation name
-  modules-file is a list of modules to install, one per line. defaults to
-               $MODULES_FILE (probably a symlink)
+  modules-file is a file containing a list of modules to install, one per line.
+               Defaults to $MODULES_FILE (probably a symlink)
+
+Description
+
+  $0 will cycle through the following operations for each `perlbrew`
+  installation that matches the given `perl-spec`:
+
+  1. Attempt to install & test all the modules listed in `modules-file`
+  2. Run `cpanm-reporter` to record the results of the tests
+  3. Clean up `~/.cpanm/work`
+
 Example
   $0  perl-5.40.4  modules-44.0
 
-  will install all the modules listed in modules-44.0 into
-  perl-5.40.4{,-ld,-qm,-ld-qm} etc
+  will install all the modules listed in `modules-44.0` into
+  `perl-5.40.4{,-ld,-qm,-ld-qm}` etc
 EOM
 }
 
