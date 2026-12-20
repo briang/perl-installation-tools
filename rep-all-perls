@@ -11,6 +11,7 @@ use Data::Dump; # FIXME
 
 use File::Basename;
 
+my $APP            = (basename $0) =~ s'.*/''r;
 my $CPANM_WORK_DIR = "$ENV{HOME}/.cpanm/work";
 my $MODULES_FILE   = 'modules';
 
