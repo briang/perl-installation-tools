@@ -9,6 +9,7 @@ use open ':std', ':encoding(UTF-8)';
 
 use Data::Dump; # FIXME
 
+use English;
 use File::Basename;
 ################################################################################
 package Timer {
@@ -42,16 +43,37 @@ sub main($perl_pattern, $modules_file=$MODULES_FILE) {
             $_;
         } qx(perlbrew list);
 
+    my $overall_timer    = Timer->new();
+    my $cycles_completed = 0;
     for my $perl (@matched_perls) {
+        my $cycle_timer = Timer->new();
+
         safe_system(
             qw(perlbrew exec --with), $perl, "cpanm < $modules_file || echo -n" ); # always succeeds
 
         safe_system(
             qw(perlbrew exec --with), $perl, qw(cpanm-reporter --all --max_age=120) );
 
+        $cycles_completed += 1;
+
+        printf "\n\n\nCycle %d of %d summary\n\n",
+            $cycles_completed, scalar @matched_perls;
+        printf "Cycle completed in %d minutes\n", $cycle_timer->elapsed_minutes();
+
+        my $newest_cpanm_work_dir = (glob "$CPANM_WORK_DIR/*")[-1];
+        my $module_count          = grep { -d } glob "$newest_cpanm_work_dir/*";
+        printf "Attempted to install %d modules\n", $module_count;
+
         safe_system( qw(rm -rf), "$_" )
             for glob "$CPANM_WORK_DIR/*";
+
+        say "#" x 72;
+
+        beep(5);
     }
+
+    printf "%d cycles completed in %d minutes\n",
+        $cycles_completed, $overall_timer->elapsed_minutes();
 }
 
 sub starts_with($pattern, $string) {
