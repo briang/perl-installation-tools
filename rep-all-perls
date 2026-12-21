@@ -10,7 +10,15 @@ use open ':std', ':encoding(UTF-8)';
 use Data::Dump; # FIXME
 
 use File::Basename;
+################################################################################
+package Timer {
+    sub new($class)            { bless { start => time() }, $class }
 
+    sub elapsed($self)         { time - $self->{start} }
+    sub elapsed_minutes($self) { floor +(time - $self->{start}) / 60 }
+    sub start($self)           { $self->{start} = time() }
+};
+################################################################################
 my $APP            = (basename $0) =~ s'.*/''r;
 my $CPANM_WORK_DIR = "$ENV{HOME}/.cpanm/work";
 my $MODULES_FILE   = 'modules';
