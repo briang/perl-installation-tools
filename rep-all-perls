@@ -88,3 +88,14 @@ Example
   `perl-5.40.4{,-ld,-qm,-ld-qm}` etc
 EOM
 }
+
+sub beep($beeps=undef) {
+    $OUTPUT_AUTOFLUSH = 1;
+
+    my $count = 0;
+    while (1) {
+        last if defined $beeps && $count++ >= $beeps;
+        print "\a";
+        sleep 1
+    }
+}
