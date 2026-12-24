@@ -21,7 +21,6 @@ package Timer {
 };
 ################################################################################
 my $APP            = (basename $0) =~ s'.*/''r;
-my $CPANM_WORK_DIR = "$ENV{HOME}/.cpanm/work";
 my $MODULES_FILE   = 'modules';
 
 unless (@ARGV == 1 || @ARGV == 2) {
@@ -45,9 +44,12 @@ sub main($perl_pattern, $modules_file=$MODULES_FILE) {
 
     my $overall_timer    = Timer->new();
     my $cycles_completed = 0;
+    my $cpanm_work_dir   = "/tmp/cpanm-$perl_pattern";
+
     for my $perl (@matched_perls) {
         my $cycle_timer = Timer->new();
 
+        $ENV{PERL_CPANM_HOME} = $cpanm_work_dir;
         safe_system(
             qw(perlbrew exec --with), $perl, "cpanm < $modules_file || echo -n" ); # always succeeds
 
@@ -60,12 +62,11 @@ sub main($perl_pattern, $modules_file=$MODULES_FILE) {
             $cycles_completed, scalar @matched_perls;
         printf "Cycle completed in %d minutes\n", $cycle_timer->elapsed_minutes();
 
-        my $newest_cpanm_work_dir = (glob "$CPANM_WORK_DIR/*")[-1];
+        my $newest_cpanm_work_dir = (glob "$cpanm_work_dir/*")[-1];
         my $module_count          = grep { -d } glob "$newest_cpanm_work_dir/*";
         printf "Attempted to install %d modules\n", $module_count;
 
-        safe_system( qw(rm -rf), "$_" )
-            for glob "$CPANM_WORK_DIR/*";
+        safe_system(qw(rm -rf), glob "$cpanm_work_dir/*");
 
         say "#" x 72;
 
