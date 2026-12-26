@@ -77,10 +77,7 @@ sub main($perl_pattern, $modules_file=$MODULES_FILE) {
         $cycles_completed, $overall_timer->elapsed_minutes();
 }
 
-sub starts_with($pattern, $string) {
-    return !!0 if length $pattern > length $string;
-    return !!  ($pattern eq substr $string, 0, length $pattern)
-}
+sub starts_with($pattern, $string) { $string =~ /^\Q$pattern/ }
 
 sub safe_system(@cmd) {
     say "Running '@cmd'";
