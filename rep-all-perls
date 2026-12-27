@@ -21,6 +21,7 @@ package Timer {
 };
 ################################################################################
 my $APP            = (basename $0) =~ s'.*/''r;
+my $CPANM_OPTIONS = '--from /opt/CPAN';
 my $MODULES_FILE   = 'modules';
 
 unless (@ARGV == 1 || @ARGV == 2) {
@@ -51,7 +52,7 @@ sub main($perl_pattern, $modules_file=$MODULES_FILE) {
 
         $ENV{PERL_CPANM_HOME} = $cpanm_work_dir;
         safe_system(
-            qw(perlbrew exec --with), $perl, "cpanm < $modules_file || echo -n" ); # always succeeds
+            qw(perlbrew exec --with), $perl, "cpanm $CPANM_OPTIONS < $modules_file || echo -n" ); # always succeeds
 
         safe_system(
             qw(perlbrew exec --with), $perl, qw(cpanm-reporter --all --max_age=120) );
