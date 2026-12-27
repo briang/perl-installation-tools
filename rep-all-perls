@@ -20,9 +20,9 @@ package Timer {
     sub start($self)           { $self->{start} = time() }
 };
 ################################################################################
-my $APP            = (basename $0) =~ s'.*/''r;
+my $APP           = (basename $0) =~ s'.*/''r;
 my $CPANM_OPTIONS = '--from /opt/CPAN';
-my $MODULES_FILE   = 'modules';
+my $MODULES_FILE  = 'modules';
 
 unless (@ARGV == 1 || @ARGV == 2) {
     print help();
