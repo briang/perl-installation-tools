@@ -45,10 +45,10 @@ sub main($perl_pattern, $modules_file=$MODULES_FILE) {
 
     my $overall_timer    = Timer->new();
     my $cycles_completed = 0;
-    my $cpanm_work_dir   = "/tmp/cpanm-$perl_pattern";
 
     for my $perl (@matched_perls) {
-        my $cycle_timer = Timer->new();
+        my $cycle_timer    = Timer->new();
+        my $cpanm_work_dir = "/tmp/cpanm-$perl";
 
         $ENV{PERL_CPANM_HOME} = $cpanm_work_dir;
         safe_system(
