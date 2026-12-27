@@ -54,8 +54,10 @@ sub main($perl_pattern, $modules_file=$MODULES_FILE) {
         safe_system(
             qw(perlbrew exec --with), $perl, "cpanm $CPANM_OPTIONS < $modules_file || echo -n" ); # always succeeds
 
+        my $newest_cpanm_work_dir = (glob "$cpanm_work_dir/*")[-1];
         safe_system(
-            qw(perlbrew exec --with), $perl, qw(cpanm-reporter --all --max_age=120) );
+            qw(perlbrew exec --with), $perl,
+            qw(cpanm-reporter --all --max_age=120), "--build_dir=$cpanm_work_dir");
 
         $cycles_completed += 1;
 
@@ -63,8 +65,7 @@ sub main($perl_pattern, $modules_file=$MODULES_FILE) {
             $cycles_completed, scalar @matched_perls;
         printf "Cycle completed in %d minutes\n", $cycle_timer->elapsed_minutes();
 
-        my $newest_cpanm_work_dir = (glob "$cpanm_work_dir/*")[-1];
-        my $module_count          = grep { -d } glob "$newest_cpanm_work_dir/*";
+        my $module_count = grep { -d } glob "$newest_cpanm_work_dir/*";
         printf "Attempted to install %d modules\n", $module_count;
 
         safe_system(qw(rm -rf), glob "$cpanm_work_dir/*");
