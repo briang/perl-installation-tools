@@ -63,7 +63,8 @@ sub main($perl_pattern, $modules_file=$MODULES_FILE) {
 
         printf "\n\n\nCycle %d of %d summary\n\n",
             $cycles_completed, scalar @matched_perls;
-        printf "Cycle completed in %d minutes\n", $cycle_timer->elapsed_minutes();
+        printf "[%s] Cycle completed in %d minutes\n",
+            time_now(), $cycle_timer->elapsed_minutes();
 
         my $module_count = grep { -d } glob "$newest_cpanm_work_dir/*";
         printf "Attempted to install %d modules\n", $module_count;
@@ -82,7 +83,7 @@ sub main($perl_pattern, $modules_file=$MODULES_FILE) {
 sub starts_with($pattern, $string) { $string =~ /^\Q$pattern/ }
 
 sub safe_system(@cmd) {
-    say "Running '@cmd'";
+    say "\n\n[", time_now(), "] Running '@cmd'";
     0 == system @cmd
 }
 
@@ -121,3 +122,5 @@ sub beep($beeps=undef) {
         sleep 1
     }
 }
+
+sub time_now() { join ':', map {sprintf "%02d", $_} (localtime)[2,1,0] }
