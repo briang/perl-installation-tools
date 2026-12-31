@@ -4,13 +4,16 @@ use strict;
 use warnings;
 
 use Cwd;
+use File::Spec;
 use File::Temp 'tempdir';
 
 die "No archives given" if @ARGV == 0;
 
 my $cwd = getcwd;
+my $fatal_t = do { local $/; <DATA> };
 
 for my $archive (@ARGV) {
+    $archive = File::Spec->rel2abs($archive, $cwd);
     for ($archive) {
         die qq["$_" does not exist\n] unless -e;
         die qq["$_" is not a file\n]  unless -f;
@@ -58,7 +61,8 @@ sub write_file_from_data {
     open my $OUT, ">", $dest
       or die qq(Cannot open "$dest" for writing: $!);
 
-    print $OUT <DATA>;
+    print $OUT $fatal_t or die qq(Cannot write "$dest": $!);
+    close $OUT or die qq(Cannot close "$dest": $!);
 }
 __DATA__
 #!./perl -w
